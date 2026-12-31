@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CERALUM — Zero-Upload Cryptographic Rune &amp; Kamon QR Seal</title>
+  <meta name="description" content="Client-side Web Crypto protocol sealing meaning inside mysterious geometric runes and scannable Level-H Kamon QR totems. Zero servers, zero uploads, 5-key reveal." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/config.js"></script>
+  <script defer src="js/crests.js"></script>
+  <script defer src="js/crypto.js"></script>
+  <script defer src="js/qr-encoder.js"></script>
+  <script defer src="js/qr-decoder.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="sdk/ceralum-embed.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" />
+            <circle cx="18" cy="18" r="5" />
+            <line x1="18" y1="3" x2="18" y2="13" />
+            <line x1="18" y1="23" x2="18" y2="33" />
+            <line x1="5" y1="10.5" x2="13.7" y2="15.5" />
+            <line x1="22.3" y1="20.5" x2="31" y2="25.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CERALUM</div>
+          <div class="brand-sub"><span id="brand-domain">ceralum.com</span> · <span data-i18n="brandSub">ZERO-UPLOAD SEAL</span></div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="status-pill">
+          <span class="dot-live"></span>
+          <span data-i18n="zeroBadge">LOCAL · ZERO-UPLOAD</span>
+        </div>
+
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+
+        <button type="button" id="btn-header-member" class="btn btn-sm btn-primary" data-i18n="btnMemberGate">Member Login / Register</button>
+
+        <div id="header-member-pill" class="member-pill hidden">
+          <canvas id="header-crest-canvas" width="64" height="64"></canvas>
+          <span id="header-site-code" class="mono text-xs"></span>
+          <button type="button" id="btn-logout" class="btn btn-sm btn-danger" data-i18n="btnLogout">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="forge" role="tab">① <span data-i18n="tabForge">Forge Seal</span></button>
+      <button type="button" class="tab-btn" data-tab="scan" role="tab">② <span data-i18n="tabScan">Scan &amp; Unseal</span></button>
+      <button type="button" class="tab-btn" data-tab="sdk" role="tab">③ <span data-i18n="tabSdk">Open SDK</span></button>
+      <button type="button" class="tab-btn" data-tab="protocol" role="tab">④ <span data-i18n="tabProtocol">Protocol</span></button>
+    </nav>
+
+    <!-- =================================================================
+         TAB 1: MEMBER GATE & FORGE WORKSPACE
+         ================================================================= -->
+    <section id="panel-forge" class="tab-panel active">
+
+      <!-- Logged-out View: One-Click Register + Login -->
+      <div id="member-gate">
+        <div class="hero-banner">
+          <h1 data-i18n="heroTitle">Seal meaning in mysterious runes &amp; Kamon QR totems.</h1>
+          <p data-i18n="heroDesc">100% client-side Web Crypto. Zero servers, zero accounts stored, zero plaintext inside the QR code.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- One-Click Registration -->
+          <div class="card">
+            <h2 class="card-title" data-i18n="regCardTitle">One-Click Member Registration</h2>
+            <p class="card-desc" data-i18n="regCardDesc">No email, no phone, no server record.</p>
+
+            <div class="field mb-3">
+              <label data-i18n="chooseCrestLabel">Choose your exclusive family crest (Kamon)</label>
+              <div id="reg-crest-grid" class="crest-grid mt-2"></div>
+            </div>
+
+            <div class="card-subtle mb-4">
+              <div class="btn-row" style="justify-content: space-between;">
+                <label class="btn btn-sm" style="cursor: pointer;">
+                  ↑ <span data-i18n="uploadCrestBtn">Upload Custom Crest</span>
+                  <input id="reg-custom-crest-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input id="reg-etch-toggle" type="checkbox" checked />
+                  <span data-i18n="etchToggle">Auto-etch monochrome Kamon stencil</span>
+                </label>
+              </div>
+              <div id="reg-custom-preview-wrap" class="hidden mt-3" style="display:flex;align-items:center;gap:12px;">
+                <canvas id="reg-custom-preview" width="84" height="84" style="width:52px;height:52px;border-radius:50%;border:1px solid var(--primary);"></canvas>
+                <span class="text-xs text-ok">✓ Custom Kamon crest ready (stored locally only)</span>
+              </div>
+            </div>
+
+            <button type="button" id="btn-one-click-reg" class="btn btn-primary btn-block" data-i18n="btnOneClickReg">One-Click Register Member</button>
+          </div>
+
+          <!-- Existing Member Login -->
+          <div class="card">
+            <h2 class="card-title" data-i18n="loginCardTitle">Existing Member Login</h2>
+            <p class="card-desc" data-i18n="loginCardDesc">Restore your identity on any device.</p>
+
+            <div class="field mb-3">
+              <input id="login-input" type="text" class="mono" data-i18n-ph="loginInputPh" placeholder="Paste CRLP1:... token or CRL-XXXX-XXXX" />
+            </div>
+
+            <div class="btn-row mb-3">
+              <button type="button" id="btn-login" class="btn btn-primary" data-i18n="btnLogin">Log In</button>
+              <label class="btn" style="cursor:pointer;">
+                ↑ <span data-i18n="btnScanPassImg">Upload Pass Card PNG</span>
+                <input id="login-pass-file" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div id="login-err" class="text-xs text-err hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logged-in View: Forge Workspace -->
+      <div id="forge-workspace" class="hidden">
+        <div class="member-bar">
+          <div class="member-bar-left">
+            <canvas id="bar-crest-canvas" width="96" height="96"></canvas>
+            <div>
+              <div class="text-xs text-muted"><span data-i18n="memberActiveLabel">Active Member</span> · <span data-i18n="siteCodeLabel">Site Code</span></div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:2px;">
+                <span id="bar-site-code" class="mono" style="font-size:15px;font-weight:700;"></span>
+                <span id="bar-id-rune" class="mono-rune text-primary" style="font-size:14px;font-weight:700;"></span>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-view-pass" class="btn btn-sm" data-i18n="btnViewPass">View Pass Card &amp; Crest</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Seal Controls -->
+          <div class="card">
+            <h2 class="card-title">
+              <span data-i18n="forgeFormTitle">Seal Configuration (5-Key Local Encryption)</span>
+              <span class="badge">AES-256-GCM</span>
+            </h2>
+
+            <div class="field mt-3 mb-3">
+              <div class="field-head">
+                <label for="f-meaning" data-i18n="meaningLabel">Real Meaning to Seal</label>
+                <span id="f-bytes" class="mono text-xs text-muted">0 / 94 bytes</span>
+              </div>
+              <input id="f-meaning" type="text" maxlength="90" data-i18n-ph="meaningPh" placeholder="Enter a name, phrase, or short statement..." />
+            </div>
+
+            <div class="text-xs text-muted mb-2" data-i18n="keysHint">5 Keys Required to Unseal (Site Code + 4 Keys Below)</div>
+            <div class="grid-fields cols-2 mb-4">
+              <div class="field">
+                <label for="f-site" data-i18n="keySite">① Site Code</label>
+                <input id="f-site" type="text" class="mono" readonly />
+              </div>
+              <div class="field">
+                <label for="f-date" data-i18n="keyDate">② Seal Date</label>
+                <input id="f-date" type="date" class="mono" />
+              </div>
+              <div class="field">
+                <label for="f-creator" data-i18n="keyCreator">③ Creator Identity</label>
+                <input id="f-creator" type="text" class="mono" data-i18n-ph="keyCreatorPh" placeholder="e.g. anon-observer" />
+              </div>
+              <div class="field">
+                <label for="f-pass" data-i18n="keyPass">④ Unseal Passphrase</label>
+                <input id="f-pass" type="text" class="mono" data-i18n-ph="keyPassPh" placeholder="Use a unique phrase per seal" />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="f-event" data-i18n="keyEvent">⑤ Event Mark (Optional)</label>
+                <input id="f-event" type="text" data-i18n-ph="keyEventPh" placeholder="e.g. Kyoto #01" />
+              </div>
+            </div>
+
+            <div class="field mb-4">
+              <label data-i18n="dialectLabel">Mysterious Rune Dialect</label>
+              <div class="seg-group mt-2" id="f-dialect-group">
+                <button type="button" class="seg-btn active" data-dialect="0"><span class="rune-sample">◈⟐⧖⬡</span><span data-i18n="d0">Geo Matrix</span></button>
+                <button type="button" class="seg-btn" data-dialect="1"><span class="rune-sample">⌘⌖⍉⍟</span><span data-i18n="d1">Star Circuit</span></button>
+                <button type="button" class="seg-btn" data-dialect="2"><span class="rune-sample">⊹⋇⋈⋉</span><span data-i18n="d2">Minimal Notch</span></button>
+              </div>
+            </div>
+
+            <div class="card-subtle mb-4">
+              <div class="text-xs mb-2" style="font-weight:700;" data-i18n="qrArtTitle">QR Visual Emblem &amp; Short Public Words</div>
+              <label class="text-xs text-muted" data-i18n="centerModeLabel">QR Center Emblem (Level-H 30% safe)</label>
+              <div class="seg-group mt-2 mb-3" id="f-center-group">
+                <button type="button" class="seg-btn active" data-cmode="crest" data-i18n="cmCrest">My Crest</button>
+                <button type="button" class="seg-btn" data-cmode="stamp" data-i18n="cmStamp">Short Stamp</button>
+                <button type="button" class="seg-btn" data-cmode="both" data-i18n="cmBoth">Crest + Text</button>
+              </div>
+              <div class="grid-fields cols-2">
+                <div class="field">
+                  <label for="f-stamp" data-i18n="stampLabel">Center Stamp (1–6 chars)</label>
+                  <input id="f-stamp" type="text" maxlength="6" />
+                </div>
+                <div class="field">
+                  <label for="f-inscr" data-i18n="inscrLabel">Bottom Public Inscription (0–28 chars)</label>
+                  <input id="f-inscr" type="text" maxlength="28" data-i18n-ph="inscrPh" placeholder="Visible on the poster—never reveals sealed meaning" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-forge" class="btn btn-primary btn-block">✦ <span data-i18n="btnForge">Forge New Seal</span></button>
+            <div id="f-error" class="text-xs text-err mt-2 hidden"></div>
+          </div>
+
+          <!-- Right: Live Poster Output + Safekeeping Receipt -->
+          <div class="card">
+            <h2 class="card-title">
+              <span data-i18n="previewTitle">Mysterious Rune &amp; Scannable QR Totem</span>
+              <span id="f-qr-badge" class="badge">QR V10-H</span>
+            </h2>
+
+            <div class="rune-box mt-3 mb-4">
+              <div class="text-xs text-muted mono" data-i18n="surfaceRuneLabel">Surface Mysterious Rune</div>
+              <div id="f-rune-out" class="rune-display">◈⟐⧖⬡-⊞⊗◬⍚-◉⬢⊡⊕-△▽◇⟁</div>
+              <div class="btn-row" style="justify-content:center;">
+                <button type="button" id="btn-copy-rune" class="btn btn-sm" data-i18n="btnCopyRune">Copy Rune</button>
+                <button type="button" id="btn-jump-unseal" class="btn btn-sm" data-i18n="btnTestUnseal">Test in Scan &amp; Unseal →</button>
+              </div>
+            </div>
+
+            <div class="poster-frame mb-3">
+              <canvas id="f-poster-canvas" width="720" height="920"></canvas>
+            </div>
+
+            <div class="btn-row mb-3" style="justify-content:center;">
+              <button type="button" id="btn-download-poster" class="btn btn-primary">↓ <span data-i18n="btnDownloadPng">Download HD PNG Poster</span></button>
+              <button type="button" id="btn-toggle-payload" class="btn" data-i18n="btnInspectPayload">Inspect Raw QR Payload</button>
+            </div>
+
+            <div id="f-payload-drawer" class="card-subtle hidden mb-3">
+              <div class="field-head">
+                <span class="text-xs" style="font-weight:700;" data-i18n="payloadTitle">Raw Encoded QR String</span>
+                <span id="f-payload-len" class="mono text-xs text-muted"></span>
+              </div>
+              <pre id="f-payload-text" class="payload-pre"></pre>
+              <div id="f-leak-msg" class="text-xs text-ok" data-i18n="leakOk"></div>
+            </div>
+
+            <!-- One-Time Safekeeping Receipt -->
+            <div id="receipt-card" class="card-subtle">
+              <div class="field-head mb-2">
+                <span class="text-xs" style="font-weight:700;" data-i18n="receiptTitle">One-Time Safekeeping Receipt</span>
+                <span class="badge badge-warn">ZERO-SERVER</span>
+              </div>
+              <p class="text-xs text-muted mb-2" data-i18n="receiptWarn"></p>
+              <pre id="f-receipt-text" class="payload-pre"></pre>
+              <div class="btn-row">
+                <button type="button" id="btn-copy-receipt" class="btn btn-sm btn-primary" data-i18n="btnCopyReceipt">Copy Receipt</button>
+                <button type="button" id="btn-download-txt" class="btn btn-sm" data-i18n="btnDownloadTxt">Download .txt</button>
+                <button type="button" id="btn-clear-screen" class="btn btn-sm btn-danger" data-i18n="btnClearScreen">Clear Screen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: SCAN & 5-KEY UNSEAL CONSOLE
+         ================================================================= -->
+    <section id="panel-scan" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title" data-i18n="scanTitle">Scan QR Code or Take a Photo to Unseal</h2>
+        <p class="card-desc" data-i18n="scanDesc"></p>
+
+        <div class="btn-row mb-3">
+          <button type="button" id="btn-start-cam" class="btn btn-primary">◎ <span data-i18n="btnStartCam">Live Camera Scan</span></button>
+          <button type="button" id="btn-stop-cam" class="btn btn-danger hidden" data-i18n="btnStopCam">Stop Camera</button>
+          <label class="btn" style="cursor:pointer;">
+            ↑ <span data-i18n="btnPhotoScan">Take Photo / Upload QR Image</span>
+            <input id="scan-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+        </div>
+
+        <div id="scanner-view" class="scanner-box hidden">
+          <video id="scanner-video" autoplay playsinline muted></video>
+          <div class="scanner-laser"></div>
+        </div>
+
+        <div class="btn-row mb-3" style="flex-wrap:nowrap;">
+          <input id="s-paste" type="text" class="mono" data-i18n-ph="pasteCapsulePh" placeholder="Or paste a CRL1:... capsule code or link here" />
+          <button type="button" id="btn-load-capsule" class="btn" data-i18n="btnLoadCapsule">Load Capsule</button>
+        </div>
+        <div id="scan-feedback" class="text-xs text-muted mb-4"></div>
+
+        <!-- Loaded Target Rune Banner -->
+        <div class="card-subtle mb-4" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div class="text-xs text-muted" data-i18n="targetBannerLabel">Loaded Sealed Capsule Rune</div>
+            <div id="s-target-rune" class="mono-rune" style="font-size:18px;font-weight:700;margin-top:2px;">—</div>
+          </div>
+          <span id="s-status-badge" class="badge badge-warn" data-i18n="badgeSealed">🔒 SEALED</span>
+        </div>
+
+        <!-- 5-Key Inputs -->
+        <div class="field-head mb-2">
+          <span class="text-xs" style="font-weight:700;" data-i18n="unsealKeysTitle">Enter the 5 Keys to Reveal True Meaning</span>
+          <button type="button" id="btn-fill-latest" class="btn btn-sm hidden" data-i18n="btnFillFromForge">Auto-fill from Latest Forge</button>
+        </div>
+        <div class="grid-fields cols-5 mb-3">
+          <div class="field">
+            <label for="u-site" data-i18n="uSite">① Site Code</label>
+            <input id="u-site" type="text" class="mono" />
+          </div>
+          <div class="field">
+            <label for="u-date" data-i18n="uDate">② Seal Date</label>
+            <input id="u-date" type="date" class="mono" />
+          </div>
+          <div class="field">
+            <label for="u-creator" data-i18n="uCreator">③ Creator Identity</label>
+            <input id="u-creator" type="text" class="mono" />
+          </div>
+          <div class="field">
+            <label for="u-pass" data-i18n="uPass">④ Unseal Passphrase</label>
+            <input id="u-pass" type="password" class="mono" />
+          </div>
+          <div class="field">
+            <label for="u-event" data-i18n="uEvent">⑤ Event Mark</label>
+            <input id="u-event" type="text" />
+          </div>
+        </div>
+
+        <div class="btn-row mb-4">
+          <button type="button" id="btn-unseal" class="btn btn-primary" data-i18n="btnUnseal">Verify &amp; Reveal Meaning</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="u-show-pass" type="checkbox" />
+            <span data-i18n="showPassLabel">Show passphrase</span>
+          </label>
+        </div>
+
+        <div id="unseal-result-box" class="unseal-result">
+          <div id="u-res-tag" class="mono text-xs text-muted">SEALED STATE</div>
+          <div id="u-res-main" class="unseal-main mono-rune text-muted">—</div>
+          <div id="u-res-meta" class="text-xs text-muted" data-i18n="unsealIdleMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: OPEN SDK FOR THIRD-PARTY WEBSITES
+         ================================================================= -->
+    <section id="panel-sdk" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" data-i18n="sdkTitle">Open Embed SDK for Third-Party Websites</h2>
+          <p class="card-desc" data-i18n="sdkDesc"></p>
+
+          <div class="grid-fields cols-2 mb-3">
+            <div class="field">
+              <label for="sdk-inscr" data-i18n="inscrLabel">Bottom Public Inscription</label>
+              <input id="sdk-inscr" type="text" maxlength="28" value="Time reveals all truth" />
+            </div>
+            <div class="field">
+              <label for="sdk-theme">Theme</label>
+              <select id="sdk-theme" class="ctrl">
+                <option value="dark">dark</option>
+                <option value="light">light</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="text-xs mb-2" style="font-weight:700;" data-i18n="sdkSnippetTitle">Copy &amp; Paste Integration Snippet</div>
+          <pre id="sdk-snippet" class="payload-pre"></pre>
+          <button type="button" id="btn-copy-snippet" class="btn btn-primary btn-sm mb-4" data-i18n="btnCopySnippet">Copy HTML Snippet</button>
+
+          <div class="card-subtle">
+            <div class="text-xs mb-2" style="font-weight:700;" data-i18n="sdkApiTitle">Attributes &amp; Protocol Format</div>
+            <div class="text-xs text-muted mono" style="line-height:1.8;">
+              capsule="CRL1:..." — Sealed AES-256-GCM capsule<br />
+              inscription="..." — Optional public caption (0–28 chars)<br />
+              theme="dark" | "light" — Card appearance<br />
+              verify-url="https://ceralum.com/" — Custom host URL
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" data-i18n="sdkPreviewTitle">Live Third-Party Product Card Preview</h2>
+          <div class="mock-product mt-3">
+            <span class="badge" data-i18n="sdkMockBadge">THIRD-PARTY PRODUCT DEMO</span>
+            <div style="font-size:16px;font-weight:700;" data-i18n="sdkMockItem">Archive Edition — Collectible Tag</div>
+            <p class="text-xs text-muted" style="max-width:340px;margin:0;" data-i18n="sdkMockDesc"></p>
+            <div id="sdk-live-mount"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: PROTOCOL WHITEPAPER & END-TO-END SELF-TEST
+         ================================================================= -->
+    <section id="panel-protocol" class="tab-panel">
+      <div class="card mb-4">
+        <h2 class="card-title" data-i18n="protoTitle">CERALUM-V1 Open Protocol &amp; Security Whitepaper</h2>
+        <p class="card-desc" data-i18n="protoDesc"></p>
+
+        <div class="grid-fields cols-2 mb-4">
+          <div class="card-subtle">
+            <h3 style="margin:0 0 6px;font-size:14px;" data-i18n="protoCard1Title">1. Zero-Upload Architecture</h3>
+            <p class="text-xs text-muted" style="margin:0;" data-i18n="protoCard1Body"></p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 6px;font-size:14px;" data-i18n="protoCard2Title">2. Anti-Reverse &amp; Anti-Dictionary Defense</h3>
+            <p class="text-xs text-muted" style="margin:0;" data-i18n="protoCard2Body"></p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 6px;font-size:14px;" data-i18n="protoCard3Title">3. Tamper-Proof Surface Rune Commitment</h3>
+            <p class="text-xs text-muted" style="margin:0;" data-i18n="protoCard3Body"></p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 6px;font-size:14px;" data-i18n="protoCard4Title">4. Binary Capsule Layout (CRL1:)</h3>
+            <pre class="payload-pre" style="margin:0;">Byte 0     : (version=1 &lt;&lt; 4) | dialectIndex(0..2)
+Bytes 1–12 : 12-byte random salt
+Bytes 13–20: 8-byte SHA-256 surface rune commitment
+Bytes 21.. : AES-256-GCM(padded plaintext, AAD=0..20) + 16B tag
+Padded len : 48B (msg &lt;= 46B) or 96B (msg &lt;= 94B)</pre>
+          </div>
+        </div>
+
+        <div class="card-subtle">
+          <div class="field-head mb-2">
+            <div>
+              <div style="font-size:14px;font-weight:700;" data-i18n="protoSelfTestTitle">Automated End-to-End Self-Test</div>
+              <div class="text-xs text-muted" data-i18n="protoSelfTestDesc"></div>
+            </div>
+            <button type="button" id="btn-run-selftest" class="btn btn-primary btn-sm" data-i18n="btnRunSelfTest">Run Full Self-Test Now</button>
+          </div>
+          <pre id="selftest-log" class="payload-pre">Running...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>CERALUM (ceralum.com) · Protocol CERALUM-V1 · Open Source MIT</div>
+      <div id="footer-selftest-badge" class="mono">Self-Test: pending</div>
+    </footer>
+  </div>
+
+  <!-- Member Pass Card & Crest Modal -->
+  <div id="pass-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="field-head mb-2">
+        <h3 style="margin:0;font-size:16px;" data-i18n="passModalTitle">Member Pass Issued — Save Offline</h3>
+        <button type="button" id="btn-close-modal" class="btn btn-sm">✕</button>
+      </div>
+      <p class="text-xs text-muted mb-3" data-i18n="passModalWarn"></p>
+
+      <canvas id="modal-pass-canvas" class="pass-canvas mb-3" width="760" height="440"></canvas>
+
+      <div class="field mb-3">
+        <label>Portable Pass Token</label>
+        <input id="modal-pass-token" type="text" class="mono" readonly />
+      </div>
+
+      <div class="btn-row mb-4">
+        <button type="button" id="btn-download-pass" class="btn btn-primary">↓ <span data-i18n="btnDownloadPass">Download Pass Card PNG</span></button>
+        <button type="button" id="btn-copy-pass" class="btn" data-i18n="btnCopyPass">Copy Pass Token</button>
+        <button type="button" id="btn-enter-forge" class="btn" data-i18n="btnEnterForge">Enter Forge Workspace</button>
+      </div>
+
+      <!-- Change Crest Inside Modal -->
+      <div class="card-subtle">
+        <div class="text-xs mb-2" style="font-weight:700;" data-i18n="chooseCrestLabel">Choose your exclusive family crest (Kamon)</div>
+        <div id="modal-crest-grid" class="crest-grid mb-3"></div>
+        <div class="btn-row">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ↑ <span data-i18n="uploadCrestBtn">Upload Custom Crest</span>
+            <input id="modal-custom-crest-file" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--muted);">
+            <input id="modal-etch-toggle" type="checkbox" checked />
+            <span data-i18n="etchToggle">Auto-etch monochrome Kamon stencil</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+</body>
+</html>
